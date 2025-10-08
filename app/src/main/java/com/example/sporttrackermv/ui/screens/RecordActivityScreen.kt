@@ -1,4 +1,4 @@
-package com.example.sporttrackermv.ui
+package com.example.sporttrackermv.ui.screens
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,12 +30,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.example.sporttrackermv.RecordActivityViewModel
 import com.example.sporttrackermv.extension.clearFocusOnTap
 
 @Composable
 fun RecordActivityScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    recordViewModel: RecordActivityViewModel = hiltViewModel()
 ) {
 
     var activity by rememberSaveable { mutableStateOf("") }
@@ -46,7 +50,8 @@ fun RecordActivityScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         Column(
-            modifier = Modifier.padding(20.dp)
+            modifier = Modifier
+                .padding(20.dp)
                 .clearFocusOnTap()
         ) {
 
@@ -98,6 +103,20 @@ fun RecordActivityScreen(
                     },
                     titleOn = "On",
                     titleOff = "Off"
+                )
+            }
+
+            Button(
+                onClick = {
+                    recordViewModel.upsertActivityItem(
+                        activityName = activity,
+                        place = place,
+                        duration = duration
+                    )
+                }
+            ) {
+                Text(
+                    text = "Save to "
                 )
             }
         }

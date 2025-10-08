@@ -10,13 +10,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.sporttrackermv.ui.AppScreens
-import com.example.sporttrackermv.ui.AuthScreen
+import com.example.sporttrackermv.ui.screens.AppScreens
+import com.example.sporttrackermv.ui.screens.AuthScreen
 import com.example.sporttrackermv.ui.AuthViewModel
 import androidx.compose.runtime.getValue
 import com.example.sporttrackermv.ui.BottomNavBar
-import com.example.sporttrackermv.ui.ListActivitiesScreen
-import com.example.sporttrackermv.ui.RecordActivityScreen
+import com.example.sporttrackermv.ui.screens.ListActivitiesScreen
+import com.example.sporttrackermv.ui.screens.RecordActivityScreen
 
 @Composable
 fun MainCompose(

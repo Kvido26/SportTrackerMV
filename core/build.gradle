@@ -1,0 +1,13 @@
+plugins {
+    id("org.jetbrains.kotlin.jvm")
+}
+
+dependencies {
+    // Room annotations only, if you use @Entity
+    compileOnly("androidx.room:room-common:2.6.1")
+    // Or this if you actually use Room runtime (only if you also use in Android modules)
+    //implementation("androidx.room:room-ktx:2.6.1")
+}
+kotlin {
+    jvmToolchain(17)
+}

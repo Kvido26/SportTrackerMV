@@ -1,4 +1,4 @@
-package com.example.sporttrackermv.ui
+package com.example.sporttrackermv.ui.screens
 
 enum class AppScreens {
     Auth,

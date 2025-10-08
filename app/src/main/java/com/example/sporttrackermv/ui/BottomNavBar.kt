@@ -12,6 +12,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.sporttrackermv.ui.screens.AppScreens
 
 @Composable
 fun BottomNavBar(
