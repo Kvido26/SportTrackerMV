@@ -1,71 +1,76 @@
 package com.example.sporttrackermv.ui.screens
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.layout.Arrangement
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import com.example.core.model.ActivityItem
-import com.example.sporttrackermv.RecordActivityViewModel
+import com.example.core.model.SaveResult
+import com.example.sporttrackermv.ui.viewmodel.ActivityFilter
+import com.example.sporttrackermv.ui.viewmodel.RecordActivityViewModel
 import com.example.sporttrackermv.extension.clearFocusOnTap
 import com.example.sporttrackermv.ui.components.BaseInputText
 import com.example.sporttrackermv.ui.components.BaseSwitchWithTitles
 
+/**
+ * Screen to record activities do databases.
+ *
+ * @param recordViewModel [RecordActivityViewModel] instance
+ */
 @Composable
 fun RecordActivityScreen(
-    navController: NavHostController,
     recordViewModel: RecordActivityViewModel = hiltViewModel()
 ) {
     var activity by rememberSaveable { mutableStateOf("") }
     var place by rememberSaveable { mutableStateOf("") }
     var duration by rememberSaveable { mutableStateOf("") }
     var saveToRemote by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
+    val dbSavingResult by recordViewModel.saveToDbsResult.collectAsStateWithLifecycle(null)
     val isConnected by recordViewModel.isOnline.collectAsStateWithLifecycle(false)
-    val roomUi by recordViewModel.uiRoomState.collectAsStateWithLifecycle()
-    val firebaseUi by recordViewModel.uiFirebaseState.collectAsStateWithLifecycle()
-    val allData by recordViewModel.uiCombineState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(dbSavingResult) {
+        dbSavingResult?.let {
+            if (it.result == SaveResult.SUCCESS) {
+                Toast.makeText(context, "Activity Saved", Toast.LENGTH_SHORT).show()
+                //  clean editFields
+                activity = ""
+                place = ""
+                duration = ""
+            } else {
+                Toast.makeText(context, "Error: ${it.error}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .imePadding()
     ) {
         Column(
@@ -138,10 +143,19 @@ fun RecordActivityScreen(
                             createdAt = System.currentTimeMillis()
                         )
                     )
-                }
+                },
+                colors = ButtonColors(
+                    containerColor = if (saveToRemote) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.tertiary,
+                    disabledContentColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f),
+                    disabledContainerColor = (if (saveToRemote) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary).copy(alpha = 0.4f)
+                ),
+                enabled = (!activity.isBlank() && !duration.isBlank())
             ) {
+                val saveTo =
+                    if (saveToRemote) ActivityFilter.Remote.title else ActivityFilter.Local.title
                 Text(
-                    text = "Save to "
+                    text = "Save to $saveTo"
                 )
             }
         }

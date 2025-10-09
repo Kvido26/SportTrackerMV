@@ -1,4 +1,4 @@
-package com.example.sporttrackermv
+package com.example.sporttrackermv.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,28 +12,35 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.sporttrackermv.ui.screens.AppScreens
 import com.example.sporttrackermv.ui.screens.AuthScreen
-import com.example.sporttrackermv.ui.AuthViewModel
+import com.example.sporttrackermv.ui.viewmodel.AuthViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
-import com.example.sporttrackermv.ui.BottomNavBar
 import com.example.sporttrackermv.ui.screens.ListActivitiesScreen
 import com.example.sporttrackermv.ui.screens.RecordActivityScreen
+import com.example.sporttrackermv.ui.viewmodel.RecordActivityViewModel
 
 @Composable
 fun MainCompose(
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
-
     val authUiState by authViewModel.authUiStateFlow.collectAsStateWithLifecycle()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val bottomBarRoutes = remember { setOf(AppScreens.Record.name, AppScreens.List.name) }
+    val showBottomBar =
+        authUiState.user != null && currentRoute in bottomBarRoutes
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            BottomNavBar(
-                navController = navController
-            )
+            if (showBottomBar) {
+                BottomNavBar(
+                    navController = navController
+                )
+            }
         }
     ) { innerPadding ->
 
@@ -61,7 +68,6 @@ fun MainCompose(
                 startDestination = AppScreens.Record.name,
                 route = "main"
             ) {
-
                 composable(AppScreens.Record.name) {
                     val parentEntry = remember(navController) {
                         navController.getBackStackEntry("main")
@@ -69,7 +75,6 @@ fun MainCompose(
                     val recordViewModel: RecordActivityViewModel = hiltViewModel(parentEntry)
 
                     RecordActivityScreen(
-                        navController = navController,
                         recordViewModel = recordViewModel
                     )
                 }

@@ -1,14 +1,17 @@
-package com.example.sporttrackermv
+package com.example.sporttrackermv.ui.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.core.model.ActivityItem
+import com.example.core.model.SaveResult
+import com.example.core.model.SaveResultDto
 import com.example.domain.repo.LocalActivityRepository
 import com.example.domain.repo.RemoteActivityRepository
 import com.example.sporttrackermv.utils.networkStatusFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +35,7 @@ class RecordActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val localRepo: LocalActivityRepository,
     private val remoteRepo: RemoteActivityRepository
-): ViewModel() {
+) : ViewModel() {
 
     val isOnline = context.networkStatusFlow()
 
@@ -47,6 +50,9 @@ class RecordActivityViewModel @Inject constructor(
                 initialValue = ActivityUiState()
             )
     val uiRoomState = _uiRoomState
+
+    private val _saveToDbsResult = MutableSharedFlow<SaveResultDto?>()
+    val saveToDbsResult = _saveToDbsResult
 
     /************************************ Firebase Db variables ***********************************/
     private val _uiFirebaseState: StateFlow<ActivityUiState> =
@@ -70,7 +76,7 @@ class RecordActivityViewModel @Inject constructor(
                 .sortedByDescending { it.createdAt }
             ActivityUiState(items = combined)
         }
-            .catch {  }
+            .catch { }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -82,48 +88,74 @@ class RecordActivityViewModel @Inject constructor(
     private val _filter = MutableStateFlow(ActivityFilter.All)
     val filter: StateFlow<ActivityFilter> = _filter
 
-    fun setFilter(f: ActivityFilter) { _filter.value = f }
+    /************************************ Methods *************************************************/
 
-    /** Save (insert/update) an item into Room */
-    fun upsertActivityItem(
-        activity: ActivityItem
-    ) {
-        viewModelScope.launch {
-            runCatching {
-                // minimal validation example
-//                require(id.isNotBlank()) { "id is blank" }
-                localRepo.upsert(activity)
-            }.onFailure {
-                println()
-                // optional: emit a one-off error via another flow (e.g., MutableSharedFlow)
-                // or keep a separate mutable state if you prefer
-            }
-        }
+    /**
+     * Sets the current filter determining which type of activities should be displayed.
+     * Used in ListActivityScreen.kt
+     * @param f The [ActivityFilter] value to apply.
+     */
+    fun setFilter(f: ActivityFilter) {
+        _filter.value = f
     }
 
-    /** Delete an item from Room by id */
-    fun deleteById(id: String) {
-        viewModelScope.launch {
-            runCatching { localRepo.deleteById(id) }
-        }
-    }
-
+    /**
+     * Method to save to both databases.
+     * @param activity [ActivityItem] data
+     */
     fun saveTo(
         activity: ActivityItem
     ) {
         viewModelScope.launch {
             if (activity.savedRemote) {
-                try {
-                    remoteRepo.put(activity)
-                } catch (e: Exception) {
+                runCatching {
+                    remoteRepo.put(activity = activity)
+                }.onSuccess {
+                    _saveToDbsResult.emit(
+                        SaveResultDto(
+                            result = SaveResult.SUCCESS,
+                            error = ""
+                        )
+                    )
                 }
+                    .onFailure {
+                        _saveToDbsResult.emit(
+                            SaveResultDto(
+                                result = SaveResult.ERROR,
+                                error = "Failed to save to Firebase"
+                            )
+                        )
+                    }
             } else {
-                try {
-                    localRepo.upsert(item = activity)
-                } catch (e: Exception) {
-
+                runCatching {
+                    localRepo.upsert(activity = activity)
+                }.onSuccess {
+                    _saveToDbsResult.emit(
+                        SaveResultDto(
+                            result = SaveResult.SUCCESS,
+                            error = ""
+                        )
+                    )
                 }
+                    .onFailure {
+                        _saveToDbsResult.emit(
+                            SaveResultDto(
+                                result = SaveResult.ERROR,
+                                error = "Failed to save to local DB"
+                            )
+                        )
+                    }
             }
         }
     }
+
+    /**
+     * Other methods for work with db's
+     * .
+     * .
+     * .
+     * .
+     * .
+     * .
+     */
 }

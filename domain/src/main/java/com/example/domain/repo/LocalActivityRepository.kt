@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface LocalActivityRepository {
     fun observeActivityItems(): Flow<List<ActivityItem>>
-    suspend fun upsert(item: ActivityItem)
+    suspend fun upsert(activity: ActivityItem)
     suspend fun deleteById(id: String)
 }

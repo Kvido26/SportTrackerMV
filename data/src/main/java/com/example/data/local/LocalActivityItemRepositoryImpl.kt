@@ -10,7 +10,7 @@ class LocalActivityItemRepositoryImpl @Inject constructor(
 ) : LocalActivityRepository {
     override fun observeActivityItems(): Flow<List<ActivityItem>> = activityDao.observeAll()
 
-    override suspend fun upsert(item: ActivityItem) = activityDao.upsert(item)
+    override suspend fun upsert(activity: ActivityItem) = activityDao.upsert(activity)
 
     override suspend fun deleteById(id: String) = activityDao.deleteById(id)
 }

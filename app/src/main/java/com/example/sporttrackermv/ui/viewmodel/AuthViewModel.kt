@@ -1,9 +1,8 @@
-package com.example.sporttrackermv.ui
+package com.example.sporttrackermv.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.example.sporttrackermv.AuthRepository
+import com.example.sporttrackermv.di.AuthRepository
 import com.google.firebase.auth.FirebaseUser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +11,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel responsible for handling user authentication logic.
+ *
+ * It communicates with the [AuthRepository] to perform sign-in, sign-out,
+ * and user session management, and exposes authentication state to the UI.
+ *
+ * @property authRepo The [AuthRepository] used for authentication operations.
+ */
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepo: AuthRepository
@@ -50,5 +57,4 @@ class AuthViewModel @Inject constructor(
             _authUiStateFlow.update { it.copy(loading = false) }
         }
     }
-
 }

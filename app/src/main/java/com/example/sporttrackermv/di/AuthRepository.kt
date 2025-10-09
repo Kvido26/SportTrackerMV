@@ -1,4 +1,4 @@
-package com.example.sporttrackermv
+package com.example.sporttrackermv.di
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
