@@ -1,18 +1,28 @@
 package com.example.sporttrackermv.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +54,6 @@ fun RecordActivityScreen(
     navController: NavHostController,
     recordViewModel: RecordActivityViewModel = hiltViewModel()
 ) {
-
     var activity by rememberSaveable { mutableStateOf("") }
     var place by rememberSaveable { mutableStateOf("") }
     var duration by rememberSaveable { mutableStateOf("") }
@@ -54,17 +63,18 @@ fun RecordActivityScreen(
     val roomUi by recordViewModel.uiRoomState.collectAsStateWithLifecycle()
     val firebaseUi by recordViewModel.uiFirebaseState.collectAsStateWithLifecycle()
     val allData by recordViewModel.uiCombineState.collectAsStateWithLifecycle()
-    println(allData)
 
     Box(
         modifier = Modifier.fillMaxSize()
+            .imePadding()
     ) {
         Column(
             modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp)
                 .clearFocusOnTap()
         ) {
-
             BaseInputText(
                 placeholder = "eg. Football with Joe",
                 labelText = "Sport activity",

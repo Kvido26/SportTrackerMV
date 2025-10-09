@@ -14,6 +14,8 @@ import com.example.sporttrackermv.ui.screens.AppScreens
 import com.example.sporttrackermv.ui.screens.AuthScreen
 import com.example.sporttrackermv.ui.AuthViewModel
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.navigation.compose.navigation
 import com.example.sporttrackermv.ui.BottomNavBar
 import com.example.sporttrackermv.ui.screens.ListActivitiesScreen
 import com.example.sporttrackermv.ui.screens.RecordActivityScreen
@@ -39,8 +41,9 @@ fun MainCompose(
             authUiState.user == null -> {
                 AppScreens.Auth.name
             }
+
             else -> {
-                AppScreens.Record.name
+                "main"
             }
         }
 
@@ -54,16 +57,34 @@ fun MainCompose(
                     authViewModel = authViewModel
                 )
             }
+            navigation(
+                startDestination = AppScreens.Record.name,
+                route = "main"
+            ) {
 
-            composable(AppScreens.Record.name) {
-                RecordActivityScreen(
-                    navController = navController
-                )
-            }
+                composable(AppScreens.Record.name) {
+                    val parentEntry = remember(navController) {
+                        navController.getBackStackEntry("main")
+                    }
+                    val recordViewModel: RecordActivityViewModel = hiltViewModel(parentEntry)
 
-            composable(AppScreens.List.name)
-            {
-                ListActivitiesScreen()
+                    RecordActivityScreen(
+                        navController = navController,
+                        recordViewModel = recordViewModel
+                    )
+                }
+
+                composable(AppScreens.List.name)
+                {
+                    val parentEntry = remember(navController) {
+                        navController.getBackStackEntry("main")
+                    }
+                    val recordViewModel: RecordActivityViewModel = hiltViewModel(parentEntry)
+
+                    ListActivitiesScreen(
+                        recordViewModel = recordViewModel
+                    )
+                }
             }
         }
     }
