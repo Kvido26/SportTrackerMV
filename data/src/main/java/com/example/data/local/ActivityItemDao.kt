@@ -16,5 +16,5 @@ interface ActivityItemDao {
     suspend fun upsert(item: ActivityItem)
 
     @Query("DELETE FROM activities WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    suspend fun deleteById(id: String)
 }

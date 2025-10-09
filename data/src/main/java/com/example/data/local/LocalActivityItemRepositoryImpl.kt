@@ -12,5 +12,5 @@ class LocalActivityItemRepositoryImpl @Inject constructor(
 
     override suspend fun upsert(item: ActivityItem) = activityDao.upsert(item)
 
-    override suspend fun deleteById(id: Long) = activityDao.deleteById(id)
+    override suspend fun deleteById(id: String) = activityDao.deleteById(id)
 }

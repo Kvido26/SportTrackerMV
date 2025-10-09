@@ -31,9 +31,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.example.core.model.ActivityItem
 import com.example.sporttrackermv.RecordActivityViewModel
 import com.example.sporttrackermv.extension.clearFocusOnTap
+import com.example.sporttrackermv.ui.components.BaseInputText
+import com.example.sporttrackermv.ui.components.BaseSwitchWithTitles
 
 @Composable
 fun RecordActivityScreen(
@@ -44,7 +48,13 @@ fun RecordActivityScreen(
     var activity by rememberSaveable { mutableStateOf("") }
     var place by rememberSaveable { mutableStateOf("") }
     var duration by rememberSaveable { mutableStateOf("") }
-    var saveTo by rememberSaveable { mutableStateOf(false) }
+    var saveToRemote by rememberSaveable { mutableStateOf(false) }
+
+    val isConnected by recordViewModel.isOnline.collectAsStateWithLifecycle(false)
+    val roomUi by recordViewModel.uiRoomState.collectAsStateWithLifecycle()
+    val firebaseUi by recordViewModel.uiFirebaseState.collectAsStateWithLifecycle()
+    val allData by recordViewModel.uiCombineState.collectAsStateWithLifecycle()
+    println(allData)
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -97,21 +107,26 @@ fun RecordActivityScreen(
 
                 BaseSwitchWithTitles(
                     modifier = Modifier.weight(1f),
-                    state = saveTo,
+                    state = saveToRemote,
                     onCheckedChange = { state ->
-                        saveTo = state
+                        saveToRemote = state
                     },
-                    titleOn = "On",
-                    titleOff = "Off"
+                    titleOn = "Remote",
+                    titleOff = "Local",
+                    isEnabled = isConnected
                 )
             }
 
             Button(
                 onClick = {
-                    recordViewModel.upsertActivityItem(
-                        activityName = activity,
-                        place = place,
-                        duration = duration
+                    recordViewModel.saveTo(
+                        activity = ActivityItem(
+                            activityName = activity,
+                            place = place,
+                            duration = duration,
+                            savedRemote = saveToRemote,
+                            createdAt = System.currentTimeMillis()
+                        )
                     )
                 }
             ) {
@@ -121,99 +136,4 @@ fun RecordActivityScreen(
             }
         }
     }
-}
-
-@Composable
-fun BaseInputText(
-    modifier: Modifier = Modifier,
-    placeholder: String,
-    labelText: String,
-    fillWidth: Boolean = false,
-    onTextChanged: (String) -> Unit,
-    value: String,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    maxLines: Int = 1
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(
-            text = labelText,
-            fontSize = 14.sp,
-            color = Color.Gray
-        )
-
-        val modif = if (fillWidth) Modifier.fillMaxWidth() else Modifier
-        BasicTextField(
-            modifier = modif,
-            value = value,
-            onValueChange = {
-                onTextChanged(it)
-            },
-            textStyle = TextStyle(
-                color = Color.Black,
-                fontSize = 16.sp
-            ),
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            maxLines = maxLines,
-            decorationBox = { innerTextField ->
-                Box(
-                    modifier = Modifier
-                        .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    if (value.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            color = Color.Gray
-                        )
-                    }
-                    innerTextField()
-                }
-            }
-        )
-    }
-}
-
-@Composable
-fun BaseSwitchWithTitles(
-    modifier: Modifier,
-    titleOff: String,
-    titleOn: String,
-    onCheckedChange: (Boolean) -> Unit,
-    state: Boolean
-) {
-
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Switch(
-            checked = state,
-            onCheckedChange = { b ->
-                onCheckedChange(b)
-            }
-        )
-        Text(
-            text = if (state) titleOn else titleOff,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Preview
-@Composable
-fun BaseInputTextPreview() {
-    BaseInputText(
-        placeholder = "kkt",
-        labelText = "kokotek",
-        onTextChanged = {},
-        value = ""
-    )
 }
