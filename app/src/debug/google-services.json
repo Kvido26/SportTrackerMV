@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "314039590531",
+    "project_id": "sporttrackermv",
+    "storage_bucket": "sporttrackermv.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314039590531:android:daebded79404b276c345b6",
+        "android_client_info": {
+          "package_name": "com.example.sporttrackermv"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "314039590531-vmfrvroj4tj857ljti0s9em2n7uuiuc1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sporttrackermv",
+            "certificate_hash": "1e90e0c6ce738119306f777c925ff201d09ccf26"
+          }
+        },
+        {
+          "client_id": "314039590531-anko1ngf9aai5mc5lsd77s6l0ptroguo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMmY6gwkFJwCH8E3Bbu6DhfLBm2n63zeE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "314039590531-anko1ngf9aai5mc5lsd77s6l0ptroguo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
