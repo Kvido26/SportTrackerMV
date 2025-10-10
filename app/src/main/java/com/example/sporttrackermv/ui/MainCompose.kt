@@ -43,7 +43,7 @@ fun MainCompose(
             }
         }
     ) { innerPadding ->
-
+        // Check if user is signedIn
         val start = when {
             authUiState.user == null -> {
                 AppScreens.Auth.name

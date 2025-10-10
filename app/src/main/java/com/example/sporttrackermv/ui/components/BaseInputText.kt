@@ -85,4 +85,3 @@ fun BaseInputTextPreview() {
         value = ""
     )
 }
-

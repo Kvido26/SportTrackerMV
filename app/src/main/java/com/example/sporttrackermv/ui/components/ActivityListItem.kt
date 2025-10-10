@@ -62,7 +62,7 @@ fun ActivityListItem(
             ) {
                 Text(
                     modifier = Modifier.fillMaxWidth(0.7f),
-                    text = "${item.activityName}",
+                    text = item.activityName,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     overflow = TextOverflow.Ellipsis
